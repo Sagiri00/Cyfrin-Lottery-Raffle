@@ -10,6 +10,7 @@ contract DeployRaffle is Script {
     function run() public {
         deployContract();
     }
+
     function deployContract() public returns (Raffle, HelperConfig) {
         HelperConfig helperConfig = new HelperConfig();
         // local => Deploy mock and get local config
@@ -18,9 +19,7 @@ contract DeployRaffle is Script {
 
         if (config.subscriptionId == 0) {
             CreateSubscriptionID createSubscription = new CreateSubscriptionID();
-            config.subscriptionId = createSubscription.createSubscription(
-                config.vrfCoordinator
-            );
+            config.subscriptionId = createSubscription.createSubscription(config.vrfCoordinator);
         }
 
         vm.startBroadcast();
@@ -30,7 +29,8 @@ contract DeployRaffle is Script {
             config.vrfCoordinator,
             config.gasLane,
             config.subscriptionId,
-            config.callbackGasLimit
+            config.callbackGasLimit,
+            config.link
         );
         vm.stopBroadcast();
         return (raffle, helperConfig);

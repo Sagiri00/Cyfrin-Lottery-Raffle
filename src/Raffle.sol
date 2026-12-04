@@ -39,8 +39,6 @@ import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/V
  * @dev Implement chainlink VRF for randomness in the future.
  */
 contract Raffle is VRFConsumerBaseV2Plus {
-
-
     /**
      * Custom Errors
      */
@@ -50,14 +48,11 @@ contract Raffle is VRFConsumerBaseV2Plus {
     error Raffle__CannotEnter();
     error Raffle__UpkeepNotNeeded(uint256 currentBalance, uint256 numPlayers, uint256 raffleState);
 
-
     /* Type Declarations */
     enum RaffleState {
         OPEN,
         CALCULATING
     }
-
-
 
     /* State Variables */
 
@@ -75,7 +70,6 @@ contract Raffle is VRFConsumerBaseV2Plus {
     uint32 private immutable i_callbackGasLimit;
     uint32 private constant NUM_WORDS = 1;
     uint256 private s_raffleState;
-  
 
     // What data strcture should we use to store the players? Dynamic array of addresses
     address payable[] private s_players;
@@ -96,8 +90,9 @@ contract Raffle is VRFConsumerBaseV2Plus {
         uint256 interval,
         address _vrfCoordinator,
         bytes32 _gasLane,
-        uint256 _subscriptionId,
-        uint32 callbackGasLimit
+        uint64 _subscriptionId,
+        uint32 callbackGasLimit,
+        address /* link */
     ) VRFConsumerBaseV2Plus(_vrfCoordinator) {
         i_entranceFee = entranceFee;
         i_interval = interval;
@@ -127,9 +122,18 @@ contract Raffle is VRFConsumerBaseV2Plus {
     /**
      * @dev This function is called by Chainlink Keepers to check if the raffle needs to be updated. It checks if enough time has passed since the last raffle and if there are any players in the raffle. If both conditions are met, it returns true, indicating that upkeep is needed.
      * @notice Checks if the raffle needs to be updated
-        * @return upkeepNeeded A boolean indicating whether upkeep is needed
-    */
-    function checkUpKeep(bytes memory /* checkData */) public view returns (bool upkeepNeeded, bytes memory /* performData */) {
+     * @return upkeepNeeded A boolean indicating whether upkeep is needed
+     */
+    function checkUpKeep(
+        bytes memory /* checkData */
+    )
+        public
+        view
+        returns (
+            bool upkeepNeeded,
+            bytes memory /* performData */
+        )
+    {
         bool timeHasPassed = (block.timestamp - s_lastTimeStamp) > i_interval;
         bool isOpen = RaffleState(s_raffleState) == RaffleState.OPEN;
         bool hasBalance = address(this).balance > 0;
@@ -142,16 +146,19 @@ contract Raffle is VRFConsumerBaseV2Plus {
     // 2. Function to transfer the prize money to the winner
     // 3. Function to reset the raffle for the next round
 
-    function performUpkeep(bytes memory /* performData */) public {
-        (bool upkeepNeeded, ) = checkUpKeep("");
+    function performUpkeep(
+        bytes memory /* performData */
+    )
+        public
+    {
+        (bool upkeepNeeded,) = checkUpKeep("");
         if (!upkeepNeeded) {
             revert Raffle__UpkeepNotNeeded(address(this).balance, s_players.length, uint256(s_raffleState));
         }
 
         // We are going to check if the raffle is open or not, if it is open then we can select a winner, if it is not open then we cannot select a winner.
         s_raffleState = uint256(RaffleState.CALCULATING);
-        
-        
+
         // Request random number from Chainlink VRF
 
         VRFV2PlusClient.RandomWordsRequest memory request = VRFV2PlusClient.RandomWordsRequest({
@@ -161,14 +168,20 @@ contract Raffle is VRFConsumerBaseV2Plus {
             callbackGasLimit: i_callbackGasLimit,
             numWords: NUM_WORDS,
             extraArgs: VRFV2PlusClient._argsToBytes(VRFV2PlusClient.ExtraArgsV1({nativePayment: false}))
-    });
+        });
         s_vrfCoordinator.requestRandomWords(request);
     }
 
     // CEI (Checks-Effects-Interactions) pattern is a best practice in Solidity to prevent reentrancy attacks. It involves performing all checks first, then updating state variables, and finally interacting with external contracts or sending Ether.
 
-    function fulfillRandomWords(uint256 /* requestId */, uint256[] calldata randomWords) internal override {
-
+    function fulfillRandomWords(
+        uint256,
+        /* requestId */
+        uint256[] calldata randomWords
+    )
+        internal
+        override
+    {
         // Checks
         // Check if the raffle is in the calculating state
 
@@ -184,13 +197,13 @@ contract Raffle is VRFConsumerBaseV2Plus {
 
         // Interactions (Other contracts or sending Ether)
         // Transfer the prize money to the winner
-        (bool success, ) = winner.call{value: address(this).balance}("");
+        (bool success,) = winner.call{value: address(this).balance}("");
         if (!success) {
             revert Raffle__TransferFailed();
         }
     }
 
-    /** 
+    /**
      * Getter Functions
      */
     /**
@@ -202,13 +215,11 @@ contract Raffle is VRFConsumerBaseV2Plus {
         return i_entranceFee;
     }
 
-    function getRaffleState() external view returns(RaffleState) {
+    function getRaffleState() external view returns (RaffleState) {
         return RaffleState(s_raffleState);
     }
 
-    function getPlayer(uint256 indexOfPlayer) external view returns(address) {
+    function getPlayer(uint256 indexOfPlayer) external view returns (address) {
         return s_players[indexOfPlayer];
     }
 }
-
-
