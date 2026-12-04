@@ -201,6 +201,14 @@ contract Raffle is VRFConsumerBaseV2Plus {
     function getEntranceFee() public view returns (uint256) {
         return i_entranceFee;
     }
+
+    function getRaffleState() external view returns(RaffleState) {
+        return RaffleState(s_raffleState);
+    }
+
+    function getPlayer(uint256 indexOfPlayer) external view returns(address) {
+        return s_players[indexOfPlayer];
+    }
 }
 
 

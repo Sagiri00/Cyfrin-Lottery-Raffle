@@ -76,7 +76,7 @@ contract HelperConfig is CodeConstants, Script {
         localNetworkConfig = NetworkConfig({
             entranceFee: 0.01 ether,
             interval: 30,
-            vrfCoordinator: address(0),
+            vrfCoordinator: address(vrfCoordinatorMock),
             gasLane: bytes32(0),
             subscriptionId: 0,
             callbackGasLimit: 500000
