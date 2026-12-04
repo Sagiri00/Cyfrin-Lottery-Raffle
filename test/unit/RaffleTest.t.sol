@@ -18,7 +18,7 @@ contract RaffleTest is Test {
     uint256 interval;
     address vrfCoordinator;
     bytes32 gasLane;
-    uint64 subscriptionId;
+    uint256 subscriptionId;
     uint32 callbackGasLimit;
     address link;
 
@@ -26,8 +26,10 @@ contract RaffleTest is Test {
     uint256 public constant STARTING_USER_BALANCE = 10 ether;
 
     function setUp() external {
-        helperConfig = new HelperConfig();
+        DeployRaffle deployer = new DeployRaffle();
+        (raffle, helperConfig) = deployer.deployContract();
         HelperConfig.NetworkConfig memory config = helperConfig.getConfig();
+
         entranceFee = config.entranceFee;
         interval = config.interval;
         vrfCoordinator = config.vrfCoordinator;
@@ -35,8 +37,6 @@ contract RaffleTest is Test {
         subscriptionId = config.subscriptionId;
         callbackGasLimit = config.callbackGasLimit;
         link = config.link;
-
-        raffle = new Raffle(entranceFee, interval, vrfCoordinator, gasLane, subscriptionId, callbackGasLimit, link);
         vm.deal(PLAYER, STARTING_USER_BALANCE);
     }
 

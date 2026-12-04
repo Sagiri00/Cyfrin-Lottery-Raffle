@@ -90,7 +90,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
         uint256 interval,
         address _vrfCoordinator,
         bytes32 _gasLane,
-        uint64 _subscriptionId,
+        uint256 _subscriptionId,
         uint32 callbackGasLimit,
         address /* link */
     ) VRFConsumerBaseV2Plus(_vrfCoordinator) {
