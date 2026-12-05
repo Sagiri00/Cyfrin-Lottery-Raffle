@@ -98,4 +98,37 @@ contract RaffleTest is Test {
         // Assert
         assert(upkeepNeeded == false);
     }
+
+    // testCheckUpkeepReturnsFalseIfEnoughTimeHasntPassed
+    function testCheckUpkeepReturnsFalseIfEnoughTimeHasntPassed() public {
+        // Arrange
+        vm.prank(PLAYER);
+        raffle.enterRaffle{value: entranceFee}();
+
+        vm.warp(block.timestamp + interval - 1);
+
+        // Act
+        (bool upkeepNeeded,) = raffle.checkUpKeep("");
+        // Assert
+        assert(upkeepNeeded == false);
+    }
+
+    // testCheckUpkeepReturnsTrueWhenParametersAreGood
+    function testCheckUpkeepReturnsTrueWhenParametersAreGood() public {
+        // Arrange
+        vm.prank(PLAYER);
+
+        raffle.enterRaffle{value: entranceFee}();
+        vm.warp(block.timestamp + interval + 1);
+
+        // Act
+        (bool upkeepNeeded,) = raffle.checkUpKeep("");
+
+        // Assert
+        assert(upkeepNeeded == true);
+    }
+
+    ///////////////////
+    // performUpkeep //
+    ///////////////////
 }
