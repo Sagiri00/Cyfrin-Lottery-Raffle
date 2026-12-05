@@ -6,6 +6,7 @@ import {Test, console} from "forge-std/Test.sol";
 import {DeployRaffle} from "script/DeployRaffle.s.sol";
 import {Raffle} from "src/Raffle.sol";
 import {HelperConfig} from "script/HelperConfig.s.sol";
+import {Vm} from "forge-std/Vm.sol";
 
 contract RaffleTest is Test {
     /* Events */
@@ -84,6 +85,10 @@ contract RaffleTest is Test {
         raffle.enterRaffle{value: entranceFee}();
     }
 
+    /////////////////////////
+    // checkUpkeep tests   //
+    /////////////////////////
+
     function testCheckUpkeepReturnsFalseIfRaffleIsNotOpen() public {
         // Arrange
         vm.prank(PLAYER);
@@ -128,7 +133,69 @@ contract RaffleTest is Test {
         assert(upkeepNeeded == true);
     }
 
-    ///////////////////
-    // performUpkeep //
-    ///////////////////
+    /////////////////////////
+    //    performUpkeep    //
+    /////////////////////////
+
+    function testCheckPerformUpkeepCanOnlyRunWhenCheckUpkeepIsTrue() public {
+        // Arrange
+        vm.prank(PLAYER);
+        raffle.enterRaffle{value: entranceFee}();
+        vm.warp(block.timestamp + interval + 1);
+        vm.roll(block.number + 1);
+
+        // Act
+
+        // Assert
+        raffle.performUpkeep("");
+    }
+
+    // function testPerformUpkeepRevertsIfCheckUpkeepIsFalse() public {
+    //     // Arrange
+    //     vm.prank(PLAYER);
+    //     raffle.enterRaffle{value: entranceFee}();
+    //     // vm.warp(block.timestamp + interval + 1);
+    //     vm.roll(block.number + 1);
+
+    //     // Act
+    //     (bool upkeepNeeded, ) = raffle.checkUpKeep("");
+
+    //     // Assert
+    //     vm.expectRevert();
+    //     assert(upkeepNeeded == true);
+    // }
+
+    function testPerformUpkeepRevertsIfCheckUpkeepIsFalse() public {
+        // Arrange
+        uint256 Balance = 0;
+        uint256 Players = 0;
+        uint256 State = 0; // Open state is equals to 0
+
+        // Act / Assert
+        vm.expectRevert(abi.encodeWithSelector(Raffle.Raffle__UpkeepNotNeeded.selector, Balance, Players, State));
+
+        raffle.performUpkeep("");
+    }
+
+    modifier RaffleEnteredAndTimePassed() {
+        vm.prank(PLAYER);
+        raffle.enterRaffle{value: entranceFee}();
+        vm.warp(block.timestamp + interval + 1);
+        vm.roll(block.number + 1);
+        _;
+    }
+
+    function testPerformUpkeepUpdatesRaffleStateAndEmitsRequestID() public RaffleEnteredAndTimePassed {
+        // Act
+
+        vm.recordLogs();
+        raffle.performUpkeep("");
+        Vm.Log[] memory entries = vm.getRecordedLogs();
+        bytes32 requestId = entries[1].topics[1];
+
+        Raffle.RaffleState rState = raffle.getRaffleState();
+
+        assert(uint256(requestId) > 0);
+        assert(uint256(rState) == 1); // 0 = Open, 1 = Calculating
+    }
 }
