@@ -70,6 +70,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
     uint32 private immutable i_callbackGasLimit;
     uint32 private constant NUM_WORDS = 1;
     uint256 private s_raffleState;
+    address payable private s_recentWinner;
 
     // What data strcture should we use to store the players? Dynamic array of addresses
     address payable[] private s_players;
@@ -191,6 +192,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
         // Select a winner from the list of players using the random number provided by Chainlink VRF
         uint256 winnerIndex = randomWords[0] % s_players.length;
         address payable winner = s_players[winnerIndex];
+        s_recentWinner = winner;
 
         s_raffleState = uint256(RaffleState.OPEN);
         s_players = new address payable[](0);
@@ -223,5 +225,17 @@ contract Raffle is VRFConsumerBaseV2Plus {
 
     function getPlayer(uint256 indexOfPlayer) external view returns (address) {
         return s_players[indexOfPlayer];
+    }
+
+    function getRecentWinner() external view returns (address) {
+        return s_recentWinner;
+    }
+
+    function getLengthOfPlayer() external view returns (uint256) {
+        return s_players.length;
+    }
+
+    function getLastTimestamp() external view returns (uint256) {
+        return s_lastTimeStamp;
     }
 }
