@@ -44,6 +44,8 @@ contract HelperConfig is CodeConstants, Script {
             return networkConfigs[chainId];
         } else if (chainId == LOCAL_CHAINID) {
             return getOrCreateAnvilConfig();
+        } else if (chainId == ETH_SEPOLIA_CHAINID) {
+            return getSepoliaNetworkConfig();
         } else {
             revert NetworkIdNotSupported();
         }
@@ -87,7 +89,7 @@ contract HelperConfig is CodeConstants, Script {
             deployerKey: DEFAULT_ANVIL_KEY
         });
 
-        // networkConfigs[LOCAL_CHAINID] = localNetworkConfig;
+        networkConfigs[LOCAL_CHAINID] = localNetworkConfig;
         return localNetworkConfig;
     }
 }

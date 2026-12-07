@@ -11,13 +11,16 @@ import {DevOpsTools} from "lib/foundry-devops/src/DevOpsTools.sol";
 contract CreateSubscriptionID is Script {
     function CreateSubscriptionUsingConfig() public returns (uint256) {
         HelperConfig helperConfig = new HelperConfig();
-        (,, address vrfCoordinator,,,,,) = helperConfig.localNetworkConfig();
-        return createSubscription(vrfCoordinator);
+        (,, address vrfCoordinator,,,,, uint256 deployerKey) = helperConfig.localNetworkConfig();
+        return createSubscription(vrfCoordinator, deployerKey);
     }
 
-    function createSubscription(address vrfCoordinator) public returns (uint256) {
+    function createSubscription(address vrfCoordinator, uint256 deployerKey) public returns (uint256) {
         console.log("Creating subscription !!!", block.chainid);
-        vm.startBroadcast();
+        if (block.number == 0) {
+            vm.roll(1);
+        }
+        vm.startBroadcast(deployerKey);
         uint256 subId = VRFCoordinatorV2_5Mock(vrfCoordinator).createSubscription();
         vm.stopBroadcast();
         console.log("Your SubscriptionId is ", subId);
@@ -35,20 +38,23 @@ contract FundSubscription is Script {
 
     function fundSubscriptionUsingConfig() public {
         HelperConfig helperConfig = new HelperConfig();
-        (,, address vrfCoordinator,, uint256 subscriptionId,, address link,) = helperConfig.localNetworkConfig();
-        fundSubscription(vrfCoordinator, subscriptionId, link);
+        (,, address vrfCoordinator,, uint256 subscriptionId,, address link, uint256 deployerKey) =
+            helperConfig.localNetworkConfig();
+        fundSubscription(vrfCoordinator, subscriptionId, link, deployerKey);
     }
 
-    function fundSubscription(address vrfCoordinator, uint256 subscriptionId, address link) public {
+    function fundSubscription(address vrfCoordinator, uint256 subscriptionId, address link, uint256 deployerKey)
+        public
+    {
         console.log("Funding Subscription: ", subscriptionId);
         console.log("using vrfCoordinator: ", vrfCoordinator);
         console.log("On ChainId: ", block.chainid);
         if (block.chainid == 31337) {
-            vm.startBroadcast();
+            vm.startBroadcast(deployerKey);
             VRFCoordinatorV2_5Mock(vrfCoordinator).fundSubscription(subscriptionId, FUND_AMOUNT);
             vm.stopBroadcast();
         } else {
-            vm.startBroadcast();
+            vm.startBroadcast(deployerKey);
             LinkToken(link).transferAndCall(vrfCoordinator, FUND_AMOUNT, abi.encode(subscriptionId));
             vm.stopBroadcast();
         }

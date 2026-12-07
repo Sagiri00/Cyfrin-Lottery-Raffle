@@ -153,21 +153,6 @@ contract RaffleTest is Test {
         raffle.performUpkeep("");
     }
 
-    // function testPerformUpkeepRevertsIfCheckUpkeepIsFalse() public {
-    //     // Arrange
-    //     vm.prank(PLAYER);
-    //     raffle.enterRaffle{value: entranceFee}();
-    //     // vm.warp(block.timestamp + interval + 1);
-    //     vm.roll(block.number + 1);
-
-    //     // Act
-    //     (bool upkeepNeeded, ) = raffle.checkUpKeep("");
-
-    //     // Assert
-    //     vm.expectRevert();
-    //     assert(upkeepNeeded == true);
-    // }
-
     function testPerformUpkeepRevertsIfCheckUpkeepIsFalse() public {
         // Arrange
         uint256 Balance = 0;
@@ -202,15 +187,23 @@ contract RaffleTest is Test {
         assert(uint256(rState) == 1); // 0 = Open, 1 = Calculating
     }
 
+    modifier skipFork() {
+        if (block.chainid != 31337) {
+            return;
+        }
+        _;
+    }
+
     function testFullfillRandomWordsCanOnlyBeCalledAfterPerformUpkeep(uint256 randomRequestId)
         public
         RaffleEnteredAndTimePassed
+        skipFork
     {
         vm.expectRevert(VRFCoordinatorV2_5Mock.InvalidRequest.selector);
         VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(randomRequestId, address(raffle));
     }
 
-    function testFullfillRandomwordsPicksAWinnerRestsAndSendMoney() public RaffleEnteredAndTimePassed {
+    function testFullfillRandomwordsPicksAWinnerRestsAndSendMoney() public RaffleEnteredAndTimePassed skipFork {
         // Arrange
         uint256 AdditionalEntrance = 5;
         uint256 StartingIndex;
@@ -236,10 +229,10 @@ contract RaffleTest is Test {
         // Act
 
         // Assert
-        // assert(uint256(raffle.getRaffleState()) == 0);
-        // assert(raffle.getRecentWinner() != address(0));
-        // assert(raffle.getLengthOfPlayer() == 0);
-        // assert(previousTimestamp < raffle.getLastTimestamp());
+        assert(uint256(raffle.getRaffleState()) == 0);
+        assert(raffle.getRecentWinner() != address(0));
+        assert(raffle.getLengthOfPlayer() == 0);
+        assert(previousTimestamp < raffle.getLastTimestamp());
         console.log(raffle.getRecentWinner().balance);
         console.log(prize);
         console.log(entranceFee);

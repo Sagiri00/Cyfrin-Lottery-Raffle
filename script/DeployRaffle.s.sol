@@ -19,11 +19,11 @@ contract DeployRaffle is Script {
 
         if (config.subscriptionId == 0) {
             CreateSubscriptionID createSubscription = new CreateSubscriptionID();
-            config.subscriptionId = createSubscription.createSubscription(config.vrfCoordinator);
+            uint256 subId = createSubscription.createSubscription(config.vrfCoordinator, config.deployerKey);
+            config.subscriptionId = subId;
 
-            // Fund It
             FundSubscription fundSubscription = new FundSubscription();
-            fundSubscription.fundSubscription(config.vrfCoordinator, config.subscriptionId, config.link);
+            fundSubscription.fundSubscription(config.vrfCoordinator, subId, config.link, config.deployerKey);
         }
 
         vm.startBroadcast();
