@@ -27,7 +27,10 @@ contract HelperConfig is CodeConstants, Script {
         uint256 subscriptionId;
         uint32 callbackGasLimit;
         address link;
+        uint256 deployerKey;
     }
+
+    uint256 public constant DEFAULT_ANVIL_KEY = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;
 
     NetworkConfig public localNetworkConfig;
     mapping(uint256 chainId => NetworkConfig) public networkConfigs;
@@ -50,7 +53,7 @@ contract HelperConfig is CodeConstants, Script {
         return getConfigByChainId(block.chainid);
     }
 
-    function getSepoliaNetworkConfig() public pure returns (NetworkConfig memory) {
+    function getSepoliaNetworkConfig() public view returns (NetworkConfig memory) {
         return NetworkConfig({
             entranceFee: 0.01 ether, //1e16
             interval: 30, // 30 Seconds
@@ -58,7 +61,8 @@ contract HelperConfig is CodeConstants, Script {
             gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
             subscriptionId: 0,
             callbackGasLimit: 500000,
-            link: 0x6641415a61bCe80D97a715054d1334360Ab833Eb
+            link: 0x6641415a61bCe80D97a715054d1334360Ab833Eb,
+            deployerKey: vm.envUint("PRIVATE_KEY")
         });
     }
 
@@ -79,7 +83,8 @@ contract HelperConfig is CodeConstants, Script {
             gasLane: bytes32(0),
             subscriptionId: 0,
             callbackGasLimit: 500000,
-            link: address(link)
+            link: address(link),
+            deployerKey: DEFAULT_ANVIL_KEY
         });
 
         // networkConfigs[LOCAL_CHAINID] = localNetworkConfig;

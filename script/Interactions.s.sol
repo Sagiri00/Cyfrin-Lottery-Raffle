@@ -11,7 +11,7 @@ import {DevOpsTools} from "lib/foundry-devops/src/DevOpsTools.sol";
 contract CreateSubscriptionID is Script {
     function CreateSubscriptionUsingConfig() public returns (uint256) {
         HelperConfig helperConfig = new HelperConfig();
-        (,, address vrfCoordinator,,,,) = helperConfig.localNetworkConfig();
+        (,, address vrfCoordinator,,,,,) = helperConfig.localNetworkConfig();
         return createSubscription(vrfCoordinator);
     }
 
@@ -35,7 +35,7 @@ contract FundSubscription is Script {
 
     function fundSubscriptionUsingConfig() public {
         HelperConfig helperConfig = new HelperConfig();
-        (,, address vrfCoordinator,, uint256 subscriptionId,, address link) = helperConfig.localNetworkConfig();
+        (,, address vrfCoordinator,, uint256 subscriptionId,, address link,) = helperConfig.localNetworkConfig();
         fundSubscription(vrfCoordinator, subscriptionId, link);
     }
 
@@ -60,8 +60,8 @@ contract FundSubscription is Script {
 }
 
 contract AddConsumer is Script {
-    function addConsumer(address raffle, address vrfCoordinator, uint256 subscriptionId) public {
-        console.log("Adding Consumer COntract: ", raffle);
+    function addConsumer(address raffle, address vrfCoordinator, uint256 subscriptionId, uint256 deployerKey) public {
+        console.log("Adding Consumer Contract: ", raffle);
         console.log("Using VRF Coordinator: ", vrfCoordinator);
         console.log("On ChainId: ", block.chainid);
 
@@ -72,8 +72,9 @@ contract AddConsumer is Script {
 
     function addConsumerUsingConfig(address raffle) public {
         HelperConfig helperConfig = new HelperConfig();
-        (,, address vrfCoordinator,, uint256 subscriptionId,,) = helperConfig.localNetworkConfig();
-        addConsumer(raffle, vrfCoordinator, subscriptionId);
+        (,, address vrfCoordinator,, uint256 subscriptionId,, address link, uint256 deployerKey) =
+            helperConfig.localNetworkConfig();
+        addConsumer(raffle, vrfCoordinator, subscriptionId, deployerKey);
     }
 
     function run() external {

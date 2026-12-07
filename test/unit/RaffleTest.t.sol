@@ -23,6 +23,7 @@ contract RaffleTest is Test {
     uint256 subscriptionId;
     uint32 callbackGasLimit;
     address link;
+    uint256 deployerKey;
 
     address public PLAYER = makeAddr("player");
     uint256 public constant STARTING_USER_BALANCE = 10 ether;
@@ -39,6 +40,7 @@ contract RaffleTest is Test {
         subscriptionId = config.subscriptionId;
         callbackGasLimit = config.callbackGasLimit;
         link = config.link;
+        deployerKey = config.deployerKey;
         vm.deal(PLAYER, STARTING_USER_BALANCE);
     }
 

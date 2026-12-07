@@ -34,11 +34,12 @@ contract DeployRaffle is Script {
             config.gasLane,
             config.subscriptionId,
             config.callbackGasLimit,
-            config.link
+            config.link,
+            config.deployerKey
         );
         vm.stopBroadcast();
         AddConsumer addConsumer = new AddConsumer();
-        addConsumer.addConsumer(address(raffle), config.vrfCoordinator, config.subscriptionId);
+        addConsumer.addConsumer(address(raffle), config.vrfCoordinator, config.subscriptionId, config.deployerKey);
         return (raffle, helperConfig);
     }
 }
