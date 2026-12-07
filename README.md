@@ -18,7 +18,7 @@ A provably random smart contract lottery built with **Foundry**, **Chainlink VRF
 ```bash
 forge build
 forge test
-
+```
 ---
 
 ### Updated `ProblemsIFaced`
